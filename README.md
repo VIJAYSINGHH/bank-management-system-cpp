@@ -2,23 +2,27 @@
 
 # BANK MANAGEMENT SYSTEM
 
-### C++ • Data Structures • Software Engineering
+### Version 2.0 | Modern C++ • Database • Software Engineering
 
-![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github)
-![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge)
-![DSA](https://img.shields.io/badge/Data_Structures-FF6F00?style=for-the-badge)
+![C++17](https://img.shields.io/badge/C++-17-00599C?style=for-the-badge&logo=cplusplus)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite)
+![OpenSSL](https://img.shields.io/badge/OpenSSL-Cryptography-721412?style=for-the-badge&logo=openssl)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI-2088FF?style=for-the-badge&logo=githubactions)
 
-![Status](https://img.shields.io/badge/Status-Academic_Project-success)
-![Platform](https://img.shields.io/badge/Platform-Console-blue)
-![Development](https://img.shields.io/badge/Development-Evolving-orange)
+[![Banking System CI](https://github.com/VIJAYSINGHH/bank-management-system-cpp/actions/workflows/banking-ci.yml/badge.svg)](https://github.com/VIJAYSINGHH/bank-management-system-cpp/actions/workflows/banking-ci.yml)
 
-**A C++ banking simulation demonstrating data structures, algorithmic thinking and practical software development.**
+![Version](https://img.shields.io/badge/Version-2.0-blue)
+![Status](https://img.shields.io/badge/Status-Active_Development-success)
+![Platform](https://img.shields.io/badge/Platform-Console-orange)
+![Purpose](https://img.shields.io/badge/Purpose-Educational-purple)
+
+**A modern C++ banking simulation featuring persistent database storage, password hashing, transactional banking operations and automated testing.**
 
 [Overview](#project-overview) •
 [Features](#core-features) •
 [Architecture](#system-architecture) •
 [Installation](#getting-started) •
+[Testing](#testing-and-continuous-integration) •
 [Roadmap](#development-roadmap) •
 [Developer](#developer)
 
@@ -28,21 +32,27 @@
 
 ## Project Overview
 
-The Bank Management System is a console-based C++ application designed to simulate fundamental banking operations while applying core computer science concepts.
+Bank Management System v2.0 is a console-based banking simulation developed using modern C++17, SQLite and OpenSSL.
 
-The project focuses on account management, transaction processing, data structures and structured programming.
+Originally developed as an academic project focused on data structures and algorithms, the application has evolved into a database-driven software engineering project.
 
-Originally developed as an academic project, this repository represents an evolving software engineering portfolio.
+The system demonstrates practical implementation of authentication, account management, persistent transaction records, database transactions and continuous integration.
 
 ---
 
-## Project Objectives
+## Version 2.0 Highlights
 
-- Apply Data Structures and Algorithms to practical problems.
-- Simulate fundamental banking workflows.
-- Develop maintainable C++ applications.
-- Strengthen analytical and problem-solving skills.
-- Follow professional software documentation practices.
+| Component | Implementation |
+| :--- | :--- |
+| Programming Standard | Modern C++17 |
+| Database | SQLite3 |
+| Cryptography | OpenSSL |
+| Authentication | Salted PBKDF2-HMAC-SHA256 |
+| Financial Calculations | Integer-based monetary representation |
+| Transaction Management | Atomic database transactions |
+| Testing | Automated self-tests |
+| Continuous Integration | GitHub Actions |
+| Error Handling | C++ exception handling |
 
 ---
 
@@ -50,13 +60,17 @@ Originally developed as an academic project, this repository represents an evolv
 
 | Module | Functionality |
 | :--- | :--- |
-| Account Management | Create and manage accounts |
-| Authentication | User login functionality |
+| Account Creation | Create persistent banking accounts |
+| Authentication | Account number and password verification |
 | Deposit | Add funds to an account |
 | Withdrawal | Withdraw available funds |
-| Balance Inquiry | Display account balance |
-| Transaction History | Review banking transactions |
-| User Interface | Interactive console menu |
+| Fund Transfer | Transfer funds between accounts |
+| Balance Inquiry | Display current account balance |
+| Transaction History | View timestamped transaction records |
+| Database Storage | Persist accounts and transactions |
+| Input Validation | Validate account numbers and amounts |
+| Error Handling | Handle invalid banking operations |
+| Automated Testing | Execute built-in self-tests |
 
 ---
 
@@ -64,68 +78,97 @@ Originally developed as an academic project, this repository represents an evolv
 
 | Technology | Purpose |
 | :--- | :--- |
-| C++ | Application development |
-| Linked List | Account data management |
-| Stack | Transaction history |
-| Arrays | Structured data handling |
-| Git | Version control |
-| GitHub | Repository management |
+| C++17 | Core application development |
+| SQLite3 | Persistent relational database |
+| OpenSSL | Password hashing and random salt generation |
+| SQL | Database queries and transactions |
+| GCC | Compilation |
+| Git | Distributed version control |
+| GitHub | Source code management |
+| GitHub Actions | Automated build and testing |
 | Markdown | Technical documentation |
 
 ---
 
 ## System Architecture
 
-```text
-+--------------------------------------+
-|            USER INTERFACE            |
-|         Console-Based Menu           |
-+-------------------+------------------+
-                    |
-                    v
-+--------------------------------------+
-|         APPLICATION CONTROLLER       |
-|          Banking Operations          |
-+-------------------+------------------+
-                    |
-       +------------+------------+
-       |            |            |
-       v            v            v
-+-----------+ +-----------+ +-----------+
-|  Account  | |Transaction| |   Login   |
-| Management| | Processing| |  Module   |
-+-----+-----+ +-----+-----+ +-----+-----+
-      |             |             |
-      +-------------+-------------+
-                    |
-                    v
-+--------------------------------------+
-|          DATA STRUCTURES             |
-|     Linked List | Stack | Arrays     |
-+--------------------------------------+
+```mermaid
+flowchart TD
+    A[Console User Interface] --> B[Application Controller]
+    B --> C[Authentication]
+    B --> D[Account Management]
+    B --> E[Transaction Processing]
+    C --> F[OpenSSL Cryptography]
+    C --> G[SQLite Database]
+    D --> G
+    E --> H[Atomic Transaction Layer]
+    H --> G
+    G --> I[Accounts Table]
+    G --> J[Transaction Ledger]
 ```
 
-*Conceptual architecture of the banking simulation.*
+The architecture illustrates the logical responsibilities within the current single-file implementation.
 
 ---
 
-## Data Structures and Algorithms
+## Database Design
 
-### Linked List
+```mermaid
+erDiagram
+    ACCOUNTS ||--o{ LEDGER : records
 
-Demonstrates dynamic account data management.
+    ACCOUNTS {
+        integer id PK
+        text name
+        text salt
+        text hash
+        integer balance
+    }
 
-### Stack
+    LEDGER {
+        integer id PK
+        integer account FK
+        text type
+        integer amount
+        integer peer
+        text created
+    }
+```
 
-Demonstrates transaction history management using the Last In First Out principle.
+### Database Capabilities
 
-### Arrays
+- Persistent account storage
+- Timestamped transaction records
+- Foreign key enforcement
+- Prepared SQL statements
+- Balance constraints
+- Atomic transaction processing
+- Transaction rollback on failure
 
-Support structured data storage and manipulation.
+The application automatically creates a local `bank.db` database when executed.
 
-### Algorithmic Thinking
+---
 
-Applies logical decision-making, searching and sequential processing to banking workflows.
+## Security Implementation
+
+The application demonstrates several foundational security practices:
+
+- PBKDF2-HMAC-SHA256 password hashing
+- 600,000 hashing iterations
+- Randomly generated password salts
+- Constant-time password hash comparison
+- Parameterized SQL queries
+- Input validation
+- Transaction rollback
+- Integer-based monetary calculations
+
+### Security Limitations
+
+This is an educational simulation, not a production banking application.
+
+Password input is currently visible in the console. Database encryption, multi-factor authentication, role-based access control and comprehensive security auditing are not implemented.
+
+Use fictional account information and demonstration passwords only.
 
 ---
 
@@ -134,9 +177,15 @@ Applies logical decision-making, searching and sequential processing to banking 
 ```text
 bank-management-system-cpp/
 |
+|-- .github/
+|   |-- workflows/
+|       |-- banking-ci.yml
+|
 |-- bank_management_system.cpp
 |-- README.md
 ```
+
+The `bank.db` file is generated locally during normal application execution.
 
 ---
 
@@ -144,87 +193,131 @@ bank-management-system-cpp/
 
 ### Prerequisites
 
-- C++ Compiler (GCC or MinGW)
+- C++17-compatible compiler
+- SQLite3 development libraries
+- OpenSSL development libraries
 - Git
-- Visual Studio Code or another C++ IDE
 
 ### Clone Repository
 
 ```bash
 git clone https://github.com/VIJAYSINGHH/bank-management-system-cpp.git
+cd bank-management-system-cpp
 ```
 
-### Navigate to Project
+### Install Dependencies — Ubuntu / WSL
 
 ```bash
-cd bank-management-system-cpp
+sudo apt-get update
+sudo apt-get install -y g++ libsqlite3-dev libssl-dev
 ```
 
 ### Compile Application
 
 ```bash
-g++ bank_management_system.cpp -o bank
+g++ -std=c++17 -Wall -Wextra bank_management_system.cpp -o banking_system -lsqlite3 -lcrypto
 ```
 
-### Run on Windows
-
-```powershell
-.\bank.exe
-```
-
-### Run on Linux or macOS
+### Run Application
 
 ```bash
-./bank
+./banking_system
 ```
+
+### Run Automated Self-Tests
+
+```bash
+./banking_system --test
+```
+
+Expected successful output:
+
+```text
+Self-tests passed
+```
+
+Windows users can use WSL with Ubuntu. Native Windows and macOS builds require appropriate compiler and dependency configuration and have not been validated by the current CI workflow.
+
+---
+
+## Application Workflow
+
+```mermaid
+flowchart TD
+    A[Start Application] --> B[Main Menu]
+    B --> C[Create Account]
+    B --> D[Login]
+    B --> E[Exit]
+    C --> B
+    D --> F{Valid Credentials?}
+    F -->|No| B
+    F -->|Yes| G[Banking Menu]
+    G --> H[Deposit]
+    G --> I[Withdrawal]
+    G --> J[Fund Transfer]
+    G --> K[Balance Inquiry]
+    G --> L[Transaction History]
+    G --> M[Logout]
+    M --> B
+```
+
+---
+
+## Testing and Continuous Integration
+
+The project includes a GitHub Actions workflow for automated compilation and self-testing on Ubuntu.
+
+```mermaid
+flowchart LR
+    A[Code Changes] --> B[GitHub Actions]
+    B --> C[Checkout Source]
+    C --> D[Install Dependencies]
+    D --> E[Compile C++17]
+    E --> F[Run Self-Tests]
+    F --> G[Build Status]
+```
+
+### Automated Test Coverage
+
+| Test Scenario | Coverage |
+| :--- | :--- |
+| Account Creation | Included |
+| Valid Authentication | Included |
+| Invalid Authentication | Included |
+| Deposit | Included |
+| Withdrawal | Included |
+| Fund Transfer | Included |
+| Insufficient Balance | Included |
+| Invalid Recipient Rollback | Included |
+| Decimal Amount Parsing | Included |
+
+The self-tests use an in-memory SQLite database to avoid modifying normal account records.
+
+### CI Configuration
+
+- Ubuntu-based build environment
+- Automatic dependency installation
+- C++17 compilation
+- Compiler warning flags
+- Automated self-test execution
+- Pull request validation
+
+[View GitHub Actions](https://github.com/VIJAYSINGHH/bank-management-system-cpp/actions)
 
 ---
 
 ## Engineering Principles
 
-- Structured Programming
-- Data Structures and Algorithms
-- Separation of Responsibilities
-- Maintainability
-- Version Control
-- Technical Documentation
-- Problem Solving
-
----
-
-## Quality Assurance
-
-The following scenarios form the proposed testing checklist:
-
-| Test Scenario | Expected Behaviour |
-| :--- | :--- |
-| Account Creation | Account is created |
-| Valid Login | Access is granted |
-| Invalid Login | Access is denied |
-| Deposit | Balance increases |
-| Withdrawal | Balance decreases |
-| Insufficient Balance | Transaction is rejected |
-| Transaction History | Records are displayed |
-| Invalid Input | Input is handled safely |
-
-Automated test coverage is planned for a future release.
-
----
-
-## Security Considerations
-
-This project is an educational banking simulation.
-
-It is not intended for real financial transactions or production banking environments.
-
-Future security improvements include:
-
-- Secure password hashing
-- Role-based access control
-- Input validation
-- Database transaction integrity
-- Audit logging
-- Secure data storage
+- Modern C++ programming
+- Object-oriented design
+- Resource management using RAII
+- Relational database design
+- Transaction integrity
+- Defensive programming
+- Exception handling
+- Version control
+- Continuous integration
+- Technical documentation
 
 ---
 
@@ -232,43 +325,48 @@ Future security improvements include:
 
 ### Phase 01 — Foundation
 
-- [x] C++ application
-- [x] Banking simulation
-- [x] Data structures
+- [x] C++ banking simulation
+- [x] Data structures and algorithms foundation
 - [x] GitHub repository
-- [x] Technical documentation
+- [x] Professional documentation
 
 ### Phase 02 — Advanced Engineering
 
-- [ ] Modern C++17/20
-- [ ] Modular architecture
-- [ ] Object-oriented design
-- [ ] Exception handling
+- [x] Modern C++17
+- [x] Object-oriented implementation
+- [x] Exception handling
+- [x] Resource management
+- [ ] Multi-file modular architecture
 - [ ] CMake build system
 
 ### Phase 03 — Database and Security
 
-- [ ] SQLite integration
-- [ ] Password hashing
-- [ ] Role-based access
-- [ ] Fund transfer
-- [ ] Persistent transaction records
-- [ ] Audit logging
+- [x] SQLite integration
+- [x] Salted password hashing
+- [x] OpenSSL integration
+- [x] Fund transfer
+- [x] Persistent transaction records
+- [x] Atomic database transactions
+- [ ] Role-based access control
+- [ ] Comprehensive audit logging
+- [ ] Database encryption
 
 ### Phase 04 — Testing and Automation
 
-- [ ] Automated unit testing
-- [ ] Integration testing
-- [ ] GitHub Actions CI
+- [x] Automated self-tests
+- [x] GitHub Actions CI
+- [x] Pull request validation
+- [ ] Expanded unit testing
 - [ ] Static code analysis
 - [ ] Cross-platform build validation
 
 ### Phase 05 — Future Expansion
 
-- [ ] Financial reporting dashboard
 - [ ] Graphical user interface
+- [ ] Financial reporting dashboard
 - [ ] REST API integration
 - [ ] Advanced analytics
+- [ ] Administrative dashboard
 
 ---
 
@@ -276,13 +374,24 @@ Future security improvements include:
 
 This project demonstrates practical exposure to:
 
-- C++ Programming
-- Data Structures and Algorithms
-- Software Development
-- Banking Workflows
-- Technical Problem Solving
-- Git and GitHub
-- Software Documentation
+- Modern C++ software development
+- Relational databases and SQL
+- Authentication and cryptography
+- Financial transaction processing
+- Software testing
+- Continuous integration
+- Git branching and pull requests
+- Technical architecture
+- Professional software documentation
+
+---
+
+## Version History
+
+| Version | Description |
+| :--- | :--- |
+| v1.0 | Academic banking simulation using C++ and data structures |
+| v2.0 | Modern C++17, SQLite, OpenSSL and automated CI testing |
 
 ---
 
@@ -302,13 +411,17 @@ Lovely Professional University
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/vijay-singh-a202292a6/)
 
+**Software Engineering | Artificial Intelligence | Cloud Computing**
+
 </div>
 
 ---
 
 ## Disclaimer
 
-This repository is maintained for educational purposes and professional skill development. It does not represent a production-ready banking system.
+This repository is maintained for educational purposes, technical experimentation and professional skill development.
+
+It is not intended for real financial transactions or production banking environments.
 
 ---
 
