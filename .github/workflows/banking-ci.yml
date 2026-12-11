@@ -1,0 +1,33 @@
+name: Banking System CI
+
+on:
+  push:
+    branches:
+      - feature/advanced-banking-v2
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ libsqlite3-dev libssl-dev
+
+      - name: Compile banking system
+        run: |
+          g++ -std=c++17 -Wall -Wextra bank_management_system.cpp -o banking_system -lsqlite3 -lcrypto
+
+      - name: Run automated tests
+        run: ./banking_system --test
