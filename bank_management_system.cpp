@@ -48,7 +48,23 @@ class Bank {
 public:
     explicit Bank(const char* path){sqlite3* raw=nullptr;int rc=sqlite3_open(path,&raw);db.reset(raw);if(rc!=SQLITE_OK)throw runtime_error("Cannot open database");sqlite3_busy_timeout(d(),5000);exec("PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,salt TEXT NOT NULL,hash TEXT NOT NULL,balance INTEGER NOT NULL CHECK(balance BETWEEN 0 AND 100000000000)); CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY,account INTEGER NOT NULL REFERENCES accounts(id),type TEXT NOT NULL,amount INTEGER NOT NULL CHECK(amount>0),peer INTEGER NOT NULL,created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP); CREATE INDEX IF NOT EXISTS ledger_account ON ledger(account,id);");}
     Money create(const string& name,const string& password,Money initial){if(name.empty()||name.size()>100||password.size()<8||password.size()>128||initial<0||initial>LIMIT)throw runtime_error("Use a name, password of 8-128 characters and valid deposit");auto s=salt();auto h=hashPassword(password,s);Money id=0;atomic([&]{Statement q(d(),"INSERT INTO accounts(name,salt,hash,balance) VALUES(?,?,?,?)");q.bind(1,name);q.bind(2,s);q.bind(3,h);q.bind(4,initial);q.row();id=sqlite3_last_insert_rowid(d());if(initial)log(id,"OPENING",initial);});return id;}
-    bool login(Money id,const string& password){if(password.size()>128)return false;Statement q(d(),"SELECT salt,hash FROM accounts WHERE id=?");q.bind(1,id);if(!q.row())return false;auto h=hashPassword(password,q.str(0));auto stored=q.str(1);return stored.size()==h.size()&&CRYPTO_memcmp(stored.data(),h.data(),h.size())==0;}
+bool login(Money id, const string& password) {
+        if (password.size() < 8 || password.size() > 128)
+            return false;
+
+        Statement q(d(), "SELECT salt,hash FROM accounts WHERE id=?");
+        q.bind(1, id);
+
+        bool exists = q.row();
+        string s = exists ? q.str(0) : string(32, '0');
+        string stored = exists ? q.str(1) : string(64, '0');
+        string h = hashPassword(password, s);
+
+        bool valid = stored.size() == h.size() &&
+            CRYPTO_memcmp(stored.data(), h.data(), h.size()) == 0;
+
+        return exists && valid;
+    }
     Money balance(Money id){Statement q(d(),"SELECT balance FROM accounts WHERE id=?");q.bind(1,id);if(!q.row())throw runtime_error("Account missing");return q.num(0);}
     void deposit(Money id,Money n){positive(n);atomic([&]{change(id,n);log(id,"DEPOSIT",n);});}
     void withdraw(Money id,Money n){positive(n);atomic([&]{change(id,-n);log(id,"WITHDRAWAL",n);});}
